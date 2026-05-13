@@ -1,0 +1,15 @@
+/* ক্যানভাসের ভেতরের ৩ডি অবজেক্ট ঘোরানোর সময় মাউস কার্সার পরিবর্তন হবে */
+#canvas-container canvas {
+    cursor: grab;
+}
+
+#canvas-container canvas:active {
+    cursor: grabbing;
+}
+
+/* ইনপুট বক্সের ডিফল্ট তীর চিহ্ন লুকানোর জন্য */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

@@ -1,0 +1,89 @@
+// ১. ভ্যারিয়েবল ডিক্লেয়ারেশন
+const container = document.getElementById('canvas-container');
+const lInput = document.getElementById('lengthInput');
+const wInput = document.getElementById('widthInput');
+const hInput = document.getElementById('heightInput');
+const priceText = document.getElementById('priceText');
+
+let scene, camera, renderer, boxMesh, controls;
+
+// ২. ৩ডি সিন ইনিশিয়ালাইজেশন ফাংশন
+function init3D() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf9fafb); // ক্লিন ব্যাকগ্রাউন্ড
+
+    camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.set(4, 4, 4);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.appendChild(renderer.domElement);
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // আলো যোগ করা
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.4);
+    dirLight.position.set(5, 10, 7);
+    scene.add(dirLight);
+
+    // প্রাথমিক বক্স তৈরি
+    const geometry = new THREE.BoxGeometry(3, 2, 1.5);
+    const material = new THREE.MeshStandardMaterial({ 
+        color: 0x8B5A2B, 
+        roughness: 0.6 
+    });
+    boxMesh = new THREE.Mesh(geometry, material);
+    scene.add(boxMesh);
+
+    animate();
+}
+
+// ৩. অ্যানিমেশন লুপ
+function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+}
+
+// ৪. রিয়েল লাইভ সাইজ ও প্রাইস ক্যালকুলেশন লজিক
+function updateBoxAndPrice() {
+    const l = parseFloat(lInput.value) || 1;
+    const w = parseFloat(wInput.value) || 1;
+    const h = parseFloat(hInput.value) || 1;
+
+    // ৩ডি বক্সের সাইজ আপডেট
+    boxMesh.geometry.dispose();
+    boxMesh.geometry = new THREE.BoxGeometry(l, w, h);
+
+    // আসল দামের হিসাব: আয়তন অনুযায়ী দাম কম-বেশি হবে
+    const volume = l * w * h;
+    const basePrice = 5; // প্রারম্ভিক মূল্য
+    const finalPrice = basePrice + (volume * 2.5); // প্রতি ইউনিট আয়তনে ২.৫ টাকা যোগ হবে
+    
+    priceText.innerText = "৳ " + finalPrice.toFixed(2);
+}
+
+// ইনপুট বক্সে ইভেন্ট লিসেনার যুক্ত করা
+lInput.addEventListener('input', updateBoxAndPrice);
+wInput.addEventListener('input', updateBoxAndPrice);
+hInput.addEventListener('input', updateBoxAndPrice);
+
+// ৫. কালার বাটনের লজিক
+document.getElementById('colorBtn1').addEventListener('click', () => boxMesh.material.color.setHex(0x8B5A2B));
+document.getElementById('colorBtn2').addEventListener('click', () => boxMesh.material.color.setHex(0xDDDDDD));
+document.getElementById('colorBtn3').addEventListener('click', () => boxMesh.material.color.setHex(0x222222));
+
+// স্ক্রিন ছোট-বড় হলে এডজাস্ট করার লজিক
+window.addEventListener('resize', () => {
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+// ৩ডি রান করা
+init3D();
